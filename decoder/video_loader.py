@@ -51,7 +51,7 @@ class VideoWeightLoader:
         
         return tensor
 
-    def load_layer(self, metadata: dict, start_frame_index: int) -> torch.Tensor:
+    def load_layer(self, metadata: dict, start_frame_index: int, device: str = 'cpu') -> torch.Tensor:
         """
         Orchestrates the loading of a single layer from video frames.
         """
@@ -75,7 +75,7 @@ class VideoWeightLoader:
         bit_stream = self.pixels_to_bits(full_data)
         tensor = self.bits_to_tensor(bit_stream, metadata)
         
-        return tensor
+        return tensor.to(device)
 
     def close(self):
         self.cap.release()

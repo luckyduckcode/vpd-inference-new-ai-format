@@ -8,6 +8,10 @@ def main():
     print("--- Video Pixel Decoding (VPD) PoC ---")
     
     # 1. Setup
+    # Check for GPU
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    print(f"Running on device: {device}")
+
     # Using .avi container for FFV1 codec compatibility
     video_path = "model_weights.avi"
     # Use smaller resolution for demo speed
@@ -19,7 +23,7 @@ def main():
     for i in range(3):
         # Create random uint8 tensors (simulating quantized weights)
         # Size: 1MB per layer approx
-        layers[f"layer_{i}"] = torch.randint(0, 255, (1024, 1024), dtype=torch.uint8)
+        layers[f"layer_{i}"] = torch.randint(0, 255, (1024, 1024), dtype=torch.uint8).to(device)
         
     # 3. Encode Layers to Video
     print(f"Encoding layers to {video_path}...")
@@ -52,7 +56,7 @@ def main():
         info = layer_map[layer_id]
         print(f"  Decoding {layer_id} from frame {info['start_frame']}...")
         
-        decoded_tensor = loader.load_layer(info['meta'], info['start_frame'])
+        decoded_tensor = loader.load_layer(info['meta'], info['start_frame'], device=device)
         
         # Verify
         if torch.equal(original_tensor, decoded_tensor):
